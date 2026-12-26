@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mazoutschatting: hoeveel mazout verbruikt je ketel?</title>
+<meta name="description" content="Schat hoeveel mazout je ketel verbruikt met de metingen van een slimme stekker. Per dag of per week, zonder mazoutmeter. Gratis, zonder cookies.">
+<meta name="theme-color" content="#dfe4e6">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/instrument-sans/InstrumentSans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/stijl.css">
+<script type="module" src="assets/js/pagina.js"></script>
+</head>
+<body>
+<main class="pagina" id="vlak">
+	<header class="kop">
+		<div>
+			<h1>Mazoutschatting</h1>
+			<p>Een slimme stekker aan je ketel weet wanneer de brander brandt. Tel die uren op en je weet ongeveer hoeveel mazout er weg is.</p>
+		</div>
+		<div class="knoppen">
+			<div>
+				<input class="sr-only" type="file" id="bestand" accept=".csv,text/csv" aria-describedby="bestand-fout">
+				<label class="knop" for="bestand">Open je eigen metingen</label>
+			</div>
+			<button class="tekstknop" type="button" id="voorbeeld" hidden>Terug naar het voorbeeld</button>
+		</div>
+		<p class="fout" id="bestand-fout" role="alert"></p>
+	</header>
+
+	<section id="uitkomst" aria-label="Uitkomst" hidden>
+		<div class="totaal">
+			<p class="getal" aria-live="polite"><span class="sr-only">Ongeveer </span><span id="totaal"></span> <small>liter</small></p>
+			<dl class="feiten">
+				<div><dt id="bron"></dt><dd id="periode"></dd></div>
+				<div><dt>Gemiddeld</dt><dd id="gemiddeld"></dd></div>
+				<div id="blok-kost"><dt>Kost ongeveer</dt><dd id="kost"></dd></div>
+				<div id="blok-over"><dt>Nog in de tank</dt><dd id="over"></dd></div>
+			</dl>
+		</div>
+		<div class="tank" id="tank">
+			<div class="vat">
+				<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="weg" id="weg"/><path class="olie" id="olie"/></svg>
+				<ul class="kolommen" id="kolommen"></ul>
+			</div>
+		</div>
+		<ul class="datums" id="datums" aria-hidden="true"></ul>
+		<p class="uitleg" id="uitleg" aria-live="polite"></p>
+	</section>
+
+	<section class="ketel" id="ketel" aria-labelledby="ketel-titel">
+		<h2 id="ketel-titel">Jouw ketel en tank</h2>
+		<div class="velden">
+			<div class="veld" id="sensor-veld" hidden>
+				<label for="sensor">Sensor van je ketel</label>
+				<select id="sensor"></select>
+			</div>
+			<div class="veld">
+				<label for="per-uur">Verbruik van de brander</label>
+				<div class="invoer"><input type="text" id="per-uur" inputmode="decimal" autocomplete="off" value="2,5" aria-describedby="per-uur-hulp per-uur-fout"><span>liter per uur</span></div>
+				<p class="hulp" id="per-uur-hulp">Kijk op je verbrandingsattest, of deel het vermogen in kW door 10.</p>
+				<p class="fout" id="per-uur-fout" role="alert"></p>
+			</div>
+			<div class="veld">
+				<label for="grens">De brander brandt vanaf</label>
+				<div class="invoer"><input type="text" id="grens" inputmode="decimal" autocomplete="off" value="150" aria-describedby="grens-hulp grens-fout"><span>watt</span></div>
+				<p class="hulp" id="grens-hulp">Meer dan de pomp alleen, minder dan de brander.</p>
+				<p class="fout" id="grens-fout" role="alert"></p>
+			</div>
+			<div class="veld">
+				<label for="prijs">Prijs van mazout</label>
+				<div class="invoer"><input type="text" id="prijs" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="prijs-fout"><span>euro per liter</span></div>
+				<p class="fout" id="prijs-fout" role="alert"></p>
+			</div>
+			<div class="veld">
+				<label for="inhoud">Er past in de tank</label>
+				<div class="invoer"><input type="text" id="inhoud" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="inhoud-fout"><span>liter</span></div>
+				<p class="fout" id="inhoud-fout" role="alert"></p>
+			</div>
+			<div class="veld">
+				<label for="begin">Er zat in bij de eerste meting</label>
+				<div class="invoer"><input type="text" id="begin" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="begin-fout"><span>liter</span></div>
+				<p class="fout" id="begin-fout" role="alert"></p>
+			</div>
+			<div class="veld">
+				<label for="echt">Volgens je peilmeter verdween er</label>
+				<div class="invoer"><input type="text" id="echt" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="echt-hulp"><span>liter</span></div>
+				<p class="hulp" id="echt-hulp">Zo stel je het verbruik van de brander juister in.</p>
+				<div id="ijk-uit" hidden>
+					<p id="ijk-tekst" aria-live="polite"></p>
+					<button class="tekstknop" type="button" id="ijk-knop">Reken hiermee verder</button>
+				</div>
+			</div>
+		</div>
+	</section>
+</main>
+<footer class="voet">
+	<div class="pagina">
+		<p><a class="logo" href="https://webdivision.be/" target="_blank" rel="noopener"><img src="assets/logo.svg" alt="WebDivision" width="32" height="15"></a><span>Je metingen blijven op je eigen toestel. De code staat op <a href="https://github.com/evelinedevs/mazoutschatting" target="_blank" rel="noopener">GitHub</a>.</span></p>
+	</div>
+</footer>
+</body>
+</html>
